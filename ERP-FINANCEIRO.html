@@ -7662,16 +7662,16 @@
                     return [
                         this.formatDate(t.date),
                         (t.description||'').substring(0,50).toUpperCase(),
+                        category ? (category.name||'').substring(0,25) : '-',
+                        party.substring(0,25),
                         t.type==='income' ? 'ENTRADA' : 'SAÍDA',
                         (t.type==='income'?'+ ':'- ') + this.formatCurrency(t.amount),
                         saldoReal !== null ? this.formatCurrency(saldoReal) : '-',
-                        party.substring(0,25),
-                        category ? (category.name||'').substring(0,25) : '-',
                     ];
                 });
 
                 doc.autoTable({
-                    head: [['DATA','DESCRIÇÃO','TIPO','VALOR','SALDO BANCÁRIO','FORNECEDOR','CATEGORIA']],
+                    head: [['DATA','DESCRIÇÃO','CATEGORIA','FORNECEDOR','TIPO','VALOR','SALDO BANCÁRIO']],
                     body: tableData,
                     startY: 82,
                     margin: { left: ML, right: 15 },
@@ -7696,24 +7696,24 @@
                     columnStyles: {
                         0: { cellWidth:22,  halign:'center' },
                         1: { cellWidth:88 },
-                        2: { cellWidth:20,  halign:'center', fontStyle:'bold' },
-                        3: { cellWidth:32,  halign:'right',  fontStyle:'bold' },
-                        4: { cellWidth:32,  halign:'right',  fontStyle:'bold' },
-                        5: { cellWidth:40 },
-                        6: { cellWidth:33 },
+                        2: { cellWidth:33 },
+                        3: { cellWidth:40 },
+                        4: { cellWidth:20,  halign:'center', fontStyle:'bold' },
+                        5: { cellWidth:32,  halign:'right',  fontStyle:'bold' },
+                        6: { cellWidth:32,  halign:'right',  fontStyle:'bold' },
                     },
                     didParseCell: (data) => {
                         if (data.section !== 'body') return;
                         const row = transactions[data.row.index];
                         if (!row) return;
-                        if (data.column.index === 2) {
+                        if (data.column.index === 4) {
                             data.cell.styles.textColor = row.type==='income' ? CN_IN : CN_OUT;
                             data.cell.styles.fillColor = row.type==='income' ? CN_IN_BG : CN_OUT_BG;
                         }
-                        if (data.column.index === 3) {
+                        if (data.column.index === 5) {
                             data.cell.styles.textColor = row.type==='income' ? CN_IN : CN_OUT;
                         }
-                        if (data.column.index === 4) {
+                        if (data.column.index === 6) {
                             data.cell.styles.textColor = CN_TEXT;
                         }
                     },
