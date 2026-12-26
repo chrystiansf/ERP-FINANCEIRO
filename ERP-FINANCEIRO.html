@@ -7728,19 +7728,6 @@
                     }
                 });
 
-                // ── LINHA TOTALIZADORA FINAL ──────────────────────────────────
-                const fy = doc.lastAutoTable ? doc.lastAutoTable.finalY + 3 : 160;
-                if (fy < H - 14) {
-                    sf(...CN_DARK); doc.rect(ML, fy, CW, 8.5, 'F');
-                    doc.setFontSize(7.5); doc.setFont('helvetica','bold'); st(255,255,255);
-                    doc.text('ENTRADAS:', ML+4, fy+5.5);
-                    doc.text(`+ ${this.formatCurrency(income)}`, ML+55, fy+5.5, {align:'right'});
-                    doc.text('SAÍDAS:', ML + CW/2 - 20, fy+5.5);
-                    doc.text(`- ${this.formatCurrency(expense)}`, ML + CW/2 + 30, fy+5.5, {align:'right'});
-                    doc.text('RESULTADO:', MR - 68, fy+5.5);
-                    doc.text(`${netCash>=0?'+ ':'- '}${this.formatCurrency(Math.abs(netCash))}`, MR, fy+5.5, {align:'right'});
-                }
-
                 doc.save(`DFC_${periodText.replace(/\s/g,'_').replace(/\//g,'-')}.pdf`);
                 this.showNotification('✅ DFC gerada com sucesso!', 'success');
             }
