@@ -8294,10 +8294,17 @@ exportComparativoPDF() {
         } catch(e) { y += 5; }
     }
 
-    // ── TABELA ────────────────────────────────────────────────────────────────
+    // ── TABELA (página própria) ────────────────────────────────────────────────
+    doc.addPage();
+    sf(...CN_DARK); doc.rect(0,0,W,22,'F');
+    if (logoBranca) { try { doc.addImage(logoBranca,'PNG',MR-40,3,40,14); } catch(e) {} }
+    doc.setFontSize(12); doc.setFont('helvetica','bold'); st(255,255,255);
+    doc.text('COMPARATIVO MENSAL', ML, 14);
+    doc.setFontSize(7); doc.setFont('helvetica','normal'); st(...CN_100);
+    doc.text('Detalhe por período', ML+76, 14);
+    y = 28;
     const colW = [40, 55, 55, 57, 57]; // landscape: CW=269, total=264 (+margem)
     const cols = [ML, ML+colW[0], ML+colW[0]+colW[1], ML+colW[0]+colW[1]+colW[2], ML+colW[0]+colW[1]+colW[2]+colW[3]];
-    if (y > H-40) { doc.addPage(); y=15; }
     sf(...CN_PRI); doc.rect(ML, y, CW, 8, 'F');
     doc.setFontSize(7.5); doc.setFont('helvetica','bold'); st(255,255,255);
     ['MÊS','ENTRADAS','SAÍDAS','RESULTADO','SALDO BANCÁRIO'].forEach((h,i) => {
