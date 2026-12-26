@@ -8630,33 +8630,120 @@ exportCategoryToExcel(days, startDate, endDate) {
                     });
                     
                 } else if (type === 'accounts') {
-                    // Cabeçalho
-                    doc.setFontSize(18);
-                    doc.setFont('helvetica', 'bold');
-                    doc.text('ERP Financeiro - Relatório', 14, 22);
-                    
-                    doc.setFontSize(12);
-                    doc.setFont('helvetica', 'normal');
-                    doc.text(`Tipo: Contas Bancárias`, 14, 32);
-                    doc.text(`Data: ${new Date().toLocaleDateString('pt-BR')}`, 14, 40);
-                    
+                    // ── IDENTIDADE VISUAL CN MANAUS ──────────────────────────────
+                    const CN_DARK  = [16,48,42];
+                    const CN_PRI   = [30,77,65];
+                    const CN_TEXT  = [23,34,31];
+                    const CN_TEXT2 = [79,93,88];
+                    const CN_BDR   = [220,227,223];
+                    const CN_DIV   = [230,236,233];
+                    const CN_ZEBRA = [247,249,248];
+                    const CN_IN    = [27,110,70];
+                    const CN_OUT   = [154,67,32];
+                    const CN_100   = [223,234,229];
+                    const W=210, H=297, ML=14, MR=196, CW=182;
+                    const sf=(r,g,b)=>doc.setFillColor(r,g,b);
+                    const st=(r,g,b)=>doc.setTextColor(r,g,b);
+                    const sd=(r,g,b)=>doc.setDrawColor(r,g,b);
+                    const fc=v=>{ if(!isFinite(v))return'R$ 0,00'; const c=Math.round(Math.abs(v)*100); const i=Math.floor(c/100).toString().replace(/\B(?=(\d{3})+(?!\d))/g,'.'); return'R$ '+i+','+(c%100).toString().padStart(2,'0'); };
+                    { const _o=doc.text.bind(doc); doc.text=function(t,x,y,o,tr){const s=v=>String(v==null?'':v).replace(/[\u00A0\u202F]/g,' ').replace(/[\u2212\u2013\u2014]/g,'-').replace(/[^\x20-\xFF]/g,'');t=Array.isArray(t)?t.map(s):s(t);return _o(t,x,y,o,tr);}; }
+                    const logoBranca = document.querySelector('.logo img')?.src || null;
+                    const logoVerde  = document.getElementById('cn-logo-verde')?.src || null;
+
+                    // ── CABEÇALHO ────────────────────────────────────────────────
+                    sf(...CN_DARK); doc.rect(0,0,W,38,'F');
+                    if(logoBranca){try{doc.addImage(logoBranca,'PNG',MR-32,7,32,14);}catch(e){}}
+                    doc.setFontSize(9); doc.setFont('helvetica','normal'); st(...CN_100);
+                    doc.text('Relatório', ML, 14);
+                    doc.setFontSize(15); doc.setFont('helvetica','bold'); st(255,255,255);
+                    doc.text('CONTAS BANCÁRIAS', ML, 24);
+                    doc.setFontSize(7.5); doc.setFont('helvetica','normal'); st(...CN_100);
+                    doc.text(`Emissão: ${new Date().toLocaleDateString('pt-BR')}`, ML, 33);
+
+                    // ── DADOS ─────────────────────────────────────────────────────
                     const accounts = this.db.getAccounts();
-                    
-                    doc.setFontSize(14);
-                    doc.text('Contas Bancárias', 14, 52);
-                    
-                    const tableData = accounts.map(acc => [
-                        acc.name,
-                        acc.bank,
-                        this.formatCurrency(acc.current_balance)
-                    ]);
-                    
-                    doc.autoTable({
-                        head: [['Nome', 'Banco', 'Saldo Atual']],
-                        body: tableData,
-                        startY: 62,
-                        styles: { fontSize: 10 }
+                    const allTx    = this.db.getTransactions();
+                    let totalSaldo = 0;
+                    accounts.forEach(a => { totalSaldo += (a.current_balance || 0); });
+
+                    // Cards de resumo
+                    const bW = CW / 2 - 3;
+                    const cardsDef = [
+                        { label:'TOTAL DE CONTAS',    val: accounts.length + ' conta' + (accounts.length !== 1 ? 's' : ''), col: CN_PRI },
+                        { label:'SALDO CONSOLIDADO',  val: fc(totalSaldo), col: totalSaldo >= 0 ? CN_IN : CN_OUT },
+                    ];
+                    cardsDef.forEach((c,i) => {
+                        const x = ML + i*(bW+6);
+                        sf(255,255,255); doc.rect(x,41,bW,16,'F');
+                        sd(...CN_BDR); doc.setLineWidth(0.2); doc.rect(x,41,bW,16,'S');
+                        doc.setFontSize(6); doc.setFont('helvetica','bold'); st(...CN_TEXT2);
+                        doc.text(c.label, x+bW/2, 46, {align:'center'});
+                        doc.setFontSize(11); doc.setFont('helvetica','bold'); st(...c.col);
+                        doc.text(c.val, x+bW/2, 54, {align:'center'});
                     });
+
+                    // Tabela por conta
+                    const tableBody = accounts.map(acc => {
+                        const txConta = allTx.filter(t => String(t.account) === String(acc.id));
+                        const entradas = txConta.filter(t => t.type === 'entrada').reduce((s,t) => s + (t.amount||0), 0);
+                        const saidas   = txConta.filter(t => t.type === 'saida').reduce((s,t) => s + (t.amount||0), 0);
+                        return [
+                            acc.name || '-',
+                            acc.bank  || '-',
+                            fc(entradas),
+                            fc(saidas),
+                            fc(acc.current_balance || 0),
+                        ];
+                    });
+
+                    doc.autoTable({
+                        head: [['CONTA', 'BANCO', 'ENTRADAS', 'SAÍDAS', 'SALDO ATUAL']],
+                        body: tableBody,
+                        startY: 62,
+                        styles: { font:'helvetica', fontSize:9, cellPadding:{top:4,bottom:4,left:4,right:4}, textColor:CN_TEXT },
+                        headStyles: { fillColor:CN_PRI, textColor:[255,255,255], fontStyle:'bold', fontSize:8, halign:'center' },
+                        columnStyles: {
+                            0: { halign:'left',   cellWidth:52, fontStyle:'bold' },
+                            1: { halign:'left',   cellWidth:40 },
+                            2: { halign:'right',  cellWidth:30, textColor:CN_IN },
+                            3: { halign:'right',  cellWidth:30, textColor:CN_OUT },
+                            4: { halign:'right',  cellWidth:30, fontStyle:'bold' },
+                        },
+                        alternateRowStyles: { fillColor:CN_ZEBRA },
+                        tableLineColor: CN_DIV,
+                        tableLineWidth: 0.1,
+                        margin: { left:ML, right:14 },
+                        didParseCell: (d) => {
+                            if (d.section === 'body' && d.column.index === 4) {
+                                const v = accounts[d.row.index]?.current_balance || 0;
+                                d.cell.styles.textColor = v >= 0 ? CN_IN : CN_OUT;
+                            }
+                        },
+                    });
+
+                    // Linha de total
+                    const finalY = doc.lastAutoTable.finalY + 2;
+                    const totEnt = accounts.reduce((s,a) => { const tx=allTx.filter(t=>String(t.account)===String(a.id)); return s+tx.filter(t=>t.type==='entrada').reduce((x,t)=>x+(t.amount||0),0); }, 0);
+                    const totSai = accounts.reduce((s,a) => { const tx=allTx.filter(t=>String(t.account)===String(a.id)); return s+tx.filter(t=>t.type==='saida').reduce((x,t)=>x+(t.amount||0),0); }, 0);
+                    sf(...CN_DARK); doc.rect(ML, finalY, CW, 9, 'F');
+                    doc.setFontSize(8); doc.setFont('helvetica','bold'); st(255,255,255);
+                    doc.text('TOTAL GERAL', ML+4, finalY+6);
+                    doc.text(fc(totEnt),  ML+52+40+30/2, finalY+6, {align:'right'});
+                    doc.text(fc(totSai),  ML+52+40+30+30/2, finalY+6, {align:'right'});
+                    doc.text(fc(totalSaldo), ML+CW-4, finalY+6, {align:'right'});
+
+                    // ── RODAPÉ EM TODAS AS PÁGINAS ───────────────────────────────
+                    const pages = doc.internal.getNumberOfPages();
+                    for(let p=1;p<=pages;p++){
+                        doc.setPage(p);
+                        sf(255,255,255); doc.rect(0,H-10,W,10,'F');
+                        sd(...CN_BDR); doc.setLineWidth(0.3); doc.line(0,H-10,W,H-10);
+                        doc.setFontSize(7); doc.setFont('helvetica','normal'); st(...CN_TEXT2);
+                        if(logoVerde){try{doc.addImage(logoVerde,'PNG',ML,H-9,22,8);}catch(e){}}
+                        doc.text('Documento confidencial - uso interno', ML+25, H-4);
+                        doc.text(`Página ${p} de ${pages}`, W/2, H-4, {align:'center'});
+                        doc.text(`Emitido em ${new Date().toLocaleDateString('pt-BR')}`, MR, H-4, {align:'right'});
+                    }
                 }
                 
                 doc.save(`relatorio-${type}-${Date.now()}.pdf`);
