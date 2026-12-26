@@ -2461,7 +2461,7 @@
                         </div>
                         <!-- Preview inline -->
                         <div id="comp-preview" style="display:none; text-align:left; margin-bottom:12px;">
-                            <canvas id="comp-chart" style="width:100%;max-height:260px;margin-bottom:12px;"></canvas>
+                            <canvas id="comp-chart" style="width:100%;max-height:320px;margin-bottom:12px;"></canvas>
                             <div id="comp-table-wrap" style="overflow-x:auto;"></div>
                         </div>
                         <div style="margin: 10px 0 15px; text-align: left;">
@@ -8224,7 +8224,7 @@ exportComparativoPDF() {
     const observacao = (document.getElementById('comp-observacao')?.value || '').trim();
     const data       = this._compCalcData();
     const { jsPDF }  = window.jspdf;
-    const doc        = new jsPDF('portrait','mm','a4');
+    const doc        = new jsPDF('landscape','mm','a4');
     { const _o = doc.text.bind(doc); doc.text = function(t,x,y,o,tr){ const s=v=>String(v==null?'':v).replace(/[  ⁠ ]/g,' ').replace(/[−–—]/g,'-').replace(/[^\x20-\xFF]/g,''); t=Array.isArray(t)?t.map(s):s(t); return _o(t,x,y,o,tr); }; }
     const systemName = localStorage.getItem('systemName') || 'ERP Financeiro';
     const logoData   = this.getCompanyLogo();
@@ -8239,7 +8239,7 @@ exportComparativoPDF() {
     const CN_OUT    = [154,67,32];
     const CN_100    = [223,234,229];
     const CN_LIGHT  = [240,245,242];
-    const W=210, H=297, ML=20, MR=190, CW=170;
+    const W=297, H=210, ML=14, MR=283, CW=269;
     const sf=(r,g,b)=>doc.setFillColor(r,g,b);
     const st=(r,g,b)=>doc.setTextColor(r,g,b);
     const sd=(r,g,b)=>doc.setDrawColor(r,g,b);
@@ -8285,7 +8285,7 @@ exportComparativoPDF() {
             // Forçar re-render para garantir que canvas está populado
             this._compChartInst.update('none');
             const imgData = canvas.toDataURL('image/png');
-            const chartH  = 72;
+            const chartH  = 80; // landscape tem H=210, gráfico pode ser mais alto
             if (y + chartH > H - 15) { doc.addPage(); y = 15; }
             sf(255,255,255); doc.rect(ML, y, CW, chartH, 'F');
             sd(...CN_BORDER); doc.setLineWidth(0.2); doc.rect(ML, y, CW, chartH, 'S');
@@ -8295,7 +8295,7 @@ exportComparativoPDF() {
     }
 
     // ── TABELA ────────────────────────────────────────────────────────────────
-    const colW = [27, 35, 35, 35, 38];
+    const colW = [40, 55, 55, 57, 57]; // landscape: CW=269, total=264 (+margem)
     const cols = [ML, ML+colW[0], ML+colW[0]+colW[1], ML+colW[0]+colW[1]+colW[2], ML+colW[0]+colW[1]+colW[2]+colW[3]];
     if (y > H-40) { doc.addPage(); y=15; }
     sf(...CN_PRI); doc.rect(ML, y, CW, 8, 'F');
