@@ -7593,7 +7593,7 @@
 
                 // ── BARRA DE SALDOS ───────────────────────────────────────────
                 const sbW = CW / 3;
-                const sbY = 53; const sbH = 11;
+                const sbY = 59; const sbH = 11;
                 const saldoBlocks = [
                     { label:'SALDO INICIAL',  val: this.formatCurrency(_saldoInicial) },
                     { label:'MOVIMENTAÇÃO',   val: `${netCash>=0?'+ ':'- '}${this.formatCurrency(Math.abs(netCash))}` },
@@ -7657,25 +7657,23 @@
 
                 const tableData = transactions.map(t => {
                     const category = this.db.getCategory(parseInt(t.category));
-                    const ministry = this.db.getMinistry(parseInt(t.ministry));
                     const party    = resolveParty(t);
                     const saldoReal = balMap.has(t.id) ? balMap.get(t.id) : null;
                     return [
                         this.formatDate(t.date),
-                        (t.description||'').substring(0,40),
+                        (t.description||'').substring(0,50).toUpperCase(),
                         t.type==='income' ? 'ENTRADA' : 'SAÍDA',
                         (t.type==='income'?'+ ':'- ') + this.formatCurrency(t.amount),
                         saldoReal !== null ? this.formatCurrency(saldoReal) : '-',
-                        party.substring(0,22),
-                        category ? (category.name||'').substring(0,20) : '-',
-                        ministry ? (ministry.name||'').substring(0,18) : '-',
+                        party.substring(0,25),
+                        category ? (category.name||'').substring(0,25) : '-',
                     ];
                 });
 
                 doc.autoTable({
-                    head: [['DATA','HISTÓRICO','NAT.','VALOR','SALDO BANCÁRIO','FORNECEDOR','CATEGORIA','MINISTÉRIO']],
+                    head: [['DATA','DESCRIÇÃO','TIPO','VALOR','SALDO BANCÁRIO','FORNECEDOR','CATEGORIA']],
                     body: tableData,
-                    startY: 75,
+                    startY: 82,
                     margin: { left: ML, right: 15 },
                     styles: {
                         fontSize: 6.5,
@@ -7697,13 +7695,12 @@
                     tableWidth: CW,
                     columnStyles: {
                         0: { cellWidth:22,  halign:'center' },
-                        1: { cellWidth:62 },
-                        2: { cellWidth:18,  halign:'center', fontStyle:'bold' },
-                        3: { cellWidth:30,  halign:'right',  fontStyle:'bold' },
-                        4: { cellWidth:30,  halign:'right',  fontStyle:'bold' },
+                        1: { cellWidth:88 },
+                        2: { cellWidth:20,  halign:'center', fontStyle:'bold' },
+                        3: { cellWidth:32,  halign:'right',  fontStyle:'bold' },
+                        4: { cellWidth:32,  halign:'right',  fontStyle:'bold' },
                         5: { cellWidth:40 },
                         6: { cellWidth:33 },
-                        7: { cellWidth:32 },
                     },
                     didParseCell: (data) => {
                         if (data.section !== 'body') return;
